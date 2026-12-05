@@ -1,3 +1,5 @@
+{{-- design-source-ref: design.admin.list --}}
+<div class="dy-lw-root">
 <div style="padding:22px 24px">
     <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px">
         <div>
@@ -80,4 +82,5 @@
         </table>
     </div>
     <div style="margin-top:14px">{{ $items->links() }}</div>
+</div>
 </div>

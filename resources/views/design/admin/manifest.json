@@ -1,0 +1,150 @@
+{
+  "login": {
+    "flag": "isLogin",
+    "bytes": 6489
+  },
+  "forgot": {
+    "flag": "isForgot",
+    "bytes": 8616
+  },
+  "dashboard": {
+    "flag": "isDash",
+    "bytes": 70800
+  },
+  "mytasks": {
+    "flag": "isMyTasks",
+    "bytes": 6921
+  },
+  "intake": {
+    "flag": "isIntake",
+    "bytes": 8917
+  },
+  "indetail": {
+    "flag": "isInDetail",
+    "bytes": 30596
+  },
+  "list": {
+    "flag": "isList",
+    "bytes": 24229
+  },
+  "new": {
+    "flag": "isNew",
+    "bytes": 34453
+  },
+  "profile": {
+    "flag": "isProfile",
+    "bytes": 19288
+  },
+  "reqdetail": {
+    "flag": "isReqDetail",
+    "bytes": 43776
+  },
+  "reqreport": {
+    "flag": "isReqReport",
+    "bytes": 14611
+  },
+  "queue": {
+    "flag": "isQueue",
+    "bytes": 22153
+  },
+  "reassign": {
+    "flag": "isReassign",
+    "bytes": 18717
+  },
+  "orphans": {
+    "flag": "isOrphans",
+    "bytes": 5640
+  },
+  "donors": {
+    "flag": "isDonors",
+    "bytes": 10147
+  },
+  "donorprofile": {
+    "flag": "isDonorProfile",
+    "bytes": 58538
+  },
+  "supporternew": {
+    "flag": "isSupporterNew",
+    "bytes": 9949
+  },
+  "supporterprofile": {
+    "flag": "isSupporterProfile",
+    "bytes": 19759
+  },
+  "overdue": {
+    "flag": "isOverdue",
+    "bytes": 32733
+  },
+  "payments": {
+    "flag": "isPayments",
+    "bytes": 21703
+  },
+  "campaigns": {
+    "flag": "isCampaigns",
+    "bytes": 6755
+  },
+  "campaignnew": {
+    "flag": "isCampaignNew",
+    "bytes": 14629
+  },
+  "campaign": {
+    "flag": "isCampaign",
+    "bytes": 25060
+  },
+  "broadcast": {
+    "flag": "isBroadcast",
+    "bytes": 17214
+  },
+  "bcdetail": {
+    "flag": "isBcDetail",
+    "bytes": 5874
+  },
+  "fund": {
+    "flag": "isFund",
+    "bytes": 18958
+  },
+  "reports": {
+    "flag": "isReports",
+    "bytes": 24124
+  },
+  "tickets": {
+    "flag": "isTickets",
+    "bytes": 20520
+  },
+  "news": {
+    "flag": "isNews",
+    "bytes": 11919
+  },
+  "users": {
+    "flag": "isUsers",
+    "bytes": 13072
+  },
+  "tasks": {
+    "flag": "isTasks",
+    "bytes": 15797
+  },
+  "me": {
+    "flag": "isMe",
+    "bytes": 7136
+  },
+  "notifs": {
+    "flag": "isNotifs",
+    "bytes": 3396
+  },
+  "sms": {
+    "flag": "isSms",
+    "bytes": 5988
+  },
+  "logs": {
+    "flag": "isLogs",
+    "bytes": 6330
+  },
+  "settings": {
+    "flag": "isSettings",
+    "bytes": 2653
+  },
+  "settingsdetail": {
+    "flag": "isSettingsDetail",
+    "bytes": 160749
+  }
+}

@@ -11,7 +11,16 @@ class SmsLog extends Model
 
     protected $table = 'sms_log';
 
-    public $timestamps = false;
-
     protected $guarded = [];
+
+    protected function casts(): array
+    {
+        return [
+            'params' => 'array',
+            'request_payload' => 'array',
+            'is_sandbox' => 'boolean',
+            'held_until' => 'datetime',
+            'sent_at' => 'datetime',
+        ];
+    }
 }

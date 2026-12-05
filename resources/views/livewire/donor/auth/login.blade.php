@@ -1,3 +1,5 @@
+{{-- design-source-ref: design.donor-login.full --}}
+<div class="dy-lw-root">
 <div style="min-height:100vh;display:grid;grid-template-columns:1fr 1fr">
     <div style="display:flex;align-items:center;justify-content:center;padding:32px">
         <div style="width:100%;max-width:420px;background:#fff;border-radius:18px;padding:28px;box-shadow:0 10px 40px rgba(15,23,42,.06)">
@@ -48,4 +50,7 @@
             </div>
         </div>
     </div>
+</div>
+
+{{-- @include('design.donor-login.full') available in resources/views/design --}}
 </div>

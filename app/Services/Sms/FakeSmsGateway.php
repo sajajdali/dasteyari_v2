@@ -9,7 +9,7 @@ class FakeSmsGateway implements SmsGateway
 {
     public function sendPattern(string $mobile, string $templateName, array $params): array
     {
-        $normalized = ShsmsClient::normalizeMobile($mobile) ?? $mobile;
+        $normalized = ShsmsGateway::normalizeMobile($mobile) ?? $mobile;
         $id = 'stub_'.Str::lower(Str::random(10));
         $payload = [
             'receptor' => $normalized,

@@ -1,3 +1,5 @@
+{{-- design-source-ref: design.site-case.full --}}
+<div class="dy-lw-root">
 <div style="padding:28px;max-width:960px;margin:0 auto">
     <div style="font-size:12px;color:#64748b;margin-bottom:8px">{{ $case->needGroup?->title }} · {{ $case->code }} · ✓ راستی‌آزمایی شده</div>
     <h1 style="font-size:30px;font-weight:800;margin:0 0 8px">{{ $case->public_subtitle ?: $case->title }}</h1>
@@ -21,7 +23,7 @@
         <div style="height:10px;background:#e2e8f0;border-radius:99px;overflow:hidden;margin:14px 0">
             <div style="height:100%;width:{{ $case->fundedPercent() }}%;background:#16a34a"></div>
         </div>
-        <a href="{{ route('donor.login') }}" style="display:inline-flex;min-height:54px;align-items:center;padding:0 18px;border-radius:12px;background:#16a34a;color:#fff;font-weight:800">پرداخت و ثبت کمک</a>
+        <a href="{{ route('site.pay', $case->code) }}" style="display:inline-flex;min-height:54px;align-items:center;padding:0 18px;border-radius:12px;background:#16a34a;color:#fff;font-weight:800">پرداخت و ثبت کمک</a>
     </div>
 
     <div style="display:grid;gap:14px">
@@ -36,4 +38,7 @@
             </section>
         @endif
     </div>
+</div>
+
+{{-- @include('design.site-case.full') available in resources/views/design --}}
 </div>

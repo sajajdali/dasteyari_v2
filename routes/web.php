@@ -60,6 +60,8 @@ use App\Livewire\Site\CaseShow;
 use App\Livewire\Site\Finance;
 use App\Livewire\Site\Groups;
 use App\Livewire\Site\Home;
+use App\Livewire\Site\FakeGateway;
+use App\Livewire\Site\GuestPayment;
 use App\Livewire\Site\PaymentResult;
 use App\Livewire\Site\Terms;
 use App\Http\Controllers\Auth\LogoutController;
@@ -75,6 +77,8 @@ Route::get('/finance', Finance::class)->name('site.finance');
 Route::get('/about', About::class)->name('site.about');
 Route::get('/terms', Terms::class)->name('site.terms');
 Route::get('/payment/result/{code}', PaymentResult::class)->name('site.payment.result');
+Route::get('/pay/{code}', GuestPayment::class)->name('site.pay');
+Route::get('/payment/fake/{code}', FakeGateway::class)->name('site.payment.fake');
 Route::get('/request', NeedyRegister::class)->name('site.request');
 
 Route::prefix('admin')->name('admin.')->group(function () {

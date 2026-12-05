@@ -94,6 +94,9 @@ class SmsService
             $template = 'login-otp';
         }
 
+        $otpCode = $attrs['otp_code'] ?? null;
+        unset($attrs['otp_code']);
+
         $log = SmsLog::query()->create(array_merge([
             'phone' => $normalized,
             'text' => $text,
@@ -102,10 +105,11 @@ class SmsService
             'state' => 'queued',
             'provider' => $gw->providerName(),
             'template' => $template,
+            'params' => $otpCode !== null ? ['otp' => enDigits((string) $otpCode)] : null,
         ], $attrs));
 
         $params = ($attrs['kind'] ?? null) === 'otp'
-            ? [enDigits($attrs['otp_code'] ?? '')]
+            ? [enDigits((string) ($otpCode ?? ''))]
             : [ShsmsGateway::stripBidiIsolates($text)];
 
         $result = $gw->sendPattern($normalized, $template, $params);
@@ -117,7 +121,7 @@ class SmsService
             'is_sandbox' => $result['is_sandbox'],
             'error' => $result['error'],
             'cost' => $result['ok'] ? $cost : 0,
-            'sent_at' => $result['ok'] ? now() : None,
+            'sent_at' => $result['ok'] ? now() : null,
         ]);
 
         return $log->refresh();

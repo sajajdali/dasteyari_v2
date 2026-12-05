@@ -9,12 +9,14 @@ return new class extends Migration
 {
     public function up(): void
     {
+        $json = DB::getDriverName() === 'pgsql' ? 'jsonb' : 'json';
+
         // Replace default users with kind-based schema
         Schema::dropIfExists('sessions');
         Schema::dropIfExists('password_reset_tokens');
         Schema::dropIfExists('users');
 
-        Schema::create('users', function (Blueprint $t) {
+        Schema::create('users', function (Blueprint $t) use ($json) {
             $t->id();
             $t->string('kind', 16); // staff|donor|needy
             $t->string('name')->nullable();
@@ -36,20 +38,20 @@ return new class extends Migration
             $t->boolean('must_change_password')->default(false);
             $t->timestamp('last_login_at')->nullable();
             $t->string('last_login_ip', 45)->nullable();
-            $t->json('meta')->nullable();
+            $t->{$json}('meta')->nullable();
             $t->rememberToken();
             $t->timestamps();
             $t->softDeletes();
             $t->unique(['phone', 'kind']);
         });
 
-        Schema::create('password_reset_tokens', function (Blueprint $t) {
+        Schema::create('password_reset_tokens', function (Blueprint $t) use ($json) {
             $t->string('email')->primary();
             $t->string('token');
             $t->timestamp('created_at')->nullable();
         });
 
-        Schema::create('sessions', function (Blueprint $t) {
+        Schema::create('sessions', function (Blueprint $t) use ($json) {
             $t->string('id')->primary();
             $t->foreignId('user_id')->nullable()->index();
             $t->string('ip_address', 45)->nullable();
@@ -58,7 +60,7 @@ return new class extends Migration
             $t->integer('last_activity')->index();
         });
 
-        Schema::create('otp_codes', function (Blueprint $t) {
+        Schema::create('otp_codes', function (Blueprint $t) use ($json) {
             $t->id();
             $t->string('phone', 20);
             $t->string('purpose', 32);
@@ -71,36 +73,36 @@ return new class extends Migration
             $t->index(['phone', 'purpose']);
         });
 
-        Schema::create('staff_role_meta', function (Blueprint $t) {
+        Schema::create('staff_role_meta', function (Blueprint $t) use ($json) {
             $t->unsignedBigInteger('role_id')->primary();
             $t->string('cases_scope', 8)->default('own');
             $t->boolean('locked')->default(false);
         });
 
-        Schema::create('password_resets_approvals', function (Blueprint $t) {
+        Schema::create('password_resets_approvals', function (Blueprint $t) use ($json) {
             $t->id();
             $t->foreignId('user_id')->constrained('users');
             $t->foreignId('approved_by')->constrained('users');
             $t->timestamp('created_at')->useCurrent();
         });
 
-        Schema::create('settings', function (Blueprint $t) {
+        Schema::create('settings', function (Blueprint $t) use ($json) {
             $t->string('key')->primary();
-            $t->json('value')->nullable();
+            $t->{$json}('value')->nullable();
             $t->foreignId('updated_by')->nullable()->constrained('users')->nullOnDelete();
             $t->timestamp('updated_at')->nullable();
         });
 
-        Schema::create('settings_history', function (Blueprint $t) {
+        Schema::create('settings_history', function (Blueprint $t) use ($json) {
             $t->id();
             $t->string('key');
-            $t->json('old_value')->nullable();
-            $t->json('new_value')->nullable();
+            $t->{$json}('old_value')->nullable();
+            $t->{$json}('new_value')->nullable();
             $t->foreignId('by_id')->nullable()->constrained('users')->nullOnDelete();
             $t->timestamp('created_at')->useCurrent();
         });
 
-        Schema::create('reasons', function (Blueprint $t) {
+        Schema::create('reasons', function (Blueprint $t) use ($json) {
             $t->id();
             $t->string('list_key');
             $t->string('text');
@@ -112,7 +114,7 @@ return new class extends Migration
             $t->index('list_key');
         });
 
-        Schema::create('need_groups', function (Blueprint $t) {
+        Schema::create('need_groups', function (Blueprint $t) use ($json) {
             $t->id();
             $t->string('key')->unique();
             $t->string('title');
@@ -120,20 +122,20 @@ return new class extends Migration
             $t->text('description')->nullable();
             $t->unsignedInteger('order')->default(0);
             $t->boolean('active')->default(true);
-            $t->json('plans')->nullable();
-            $t->json('presets')->nullable();
+            $t->{$json}('plans')->nullable();
+            $t->{$json}('presets')->nullable();
             $t->timestamps();
             $t->softDeletes();
         });
 
-        Schema::create('need_group_forms', function (Blueprint $t) {
+        Schema::create('need_group_forms', function (Blueprint $t) use ($json) {
             $t->id();
             $t->foreignId('need_group_id')->constrained('need_groups')->cascadeOnDelete();
             $t->text('note')->nullable();
             $t->timestamps();
         });
 
-        Schema::create('form_fields', function (Blueprint $t) {
+        Schema::create('form_fields', function (Blueprint $t) use ($json) {
             $t->id();
             $t->foreignId('need_group_id')->constrained('need_groups')->cascadeOnDelete();
             $t->string('section', 16); // question|doc
@@ -143,14 +145,14 @@ return new class extends Migration
             $t->boolean('required')->default(false);
             $t->string('hint')->nullable();
             $t->string('unit')->nullable();
-            $t->json('options')->nullable();
+            $t->{$json}('options')->nullable();
             $t->unsignedInteger('max_files')->nullable();
             $t->unsignedInteger('order')->default(0);
             $t->boolean('active')->default(true);
             $t->timestamps();
         });
 
-        Schema::create('menus', function (Blueprint $t) {
+        Schema::create('menus', function (Blueprint $t) use ($json) {
             $t->id();
             $t->string('panel', 16);
             $t->foreignId('parent_id')->nullable()->constrained('menus')->nullOnDelete();
@@ -165,7 +167,7 @@ return new class extends Migration
             $t->timestamps();
         });
 
-        Schema::create('withdraw_options', function (Blueprint $t) {
+        Schema::create('withdraw_options', function (Blueprint $t) use ($json) {
             $t->id();
             $t->string('label');
             $t->string('follow_up')->nullable();
@@ -174,7 +176,7 @@ return new class extends Migration
             $t->timestamps();
         });
 
-        Schema::create('needies', function (Blueprint $t) {
+        Schema::create('needies', function (Blueprint $t) use ($json) {
             $t->id();
             $t->string('code')->unique();
             $t->foreignId('user_id')->nullable()->constrained('users')->nullOnDelete();
@@ -190,13 +192,13 @@ return new class extends Migration
             $t->string('public_name')->nullable();
             $t->string('status', 32)->default('active');
             $t->timestamp('joined_at')->nullable();
-            $t->json('meta')->nullable();
+            $t->{$json}('meta')->nullable();
             $t->foreignId('created_by')->nullable()->constrained('users')->nullOnDelete();
             $t->timestamps();
             $t->softDeletes();
         });
 
-        Schema::create('supporters', function (Blueprint $t) {
+        Schema::create('supporters', function (Blueprint $t) use ($json) {
             $t->id();
             $t->string('name');
             $t->string('handle')->nullable();
@@ -204,18 +206,18 @@ return new class extends Migration
             $t->unsignedBigInteger('reach')->default(0);
             $t->string('photo_path')->nullable();
             $t->string('coop_type')->nullable();
-            $t->json('platforms')->nullable();
+            $t->{$json}('platforms')->nullable();
             $t->text('public_bio')->nullable();
             $t->text('internal_note')->nullable();
             $t->string('coop_model')->nullable();
-            $t->json('interest_groups')->nullable();
+            $t->{$json}('interest_groups')->nullable();
             $t->foreignId('owner_id')->nullable()->constrained('users')->nullOnDelete();
             $t->string('mou_validity', 16)->nullable();
             $t->string('mou_path')->nullable();
             $t->timestamp('mou_expires_at')->nullable();
             $t->string('ref_code')->unique();
             $t->string('state', 16)->default('active');
-            $t->json('permissions')->nullable();
+            $t->{$json}('permissions')->nullable();
             $t->timestamp('last_activity_at')->nullable();
             $t->foreignId('ended_reason_id')->nullable()->constrained('reasons')->nullOnDelete();
             $t->string('ended_reason_text')->nullable();
@@ -226,7 +228,7 @@ return new class extends Migration
             $t->softDeletes();
         });
 
-        Schema::create('campaigns', function (Blueprint $t) {
+        Schema::create('campaigns', function (Blueprint $t) use ($json) {
             $t->id();
             $t->string('code')->unique();
             $t->string('title');
@@ -240,17 +242,17 @@ return new class extends Migration
             $t->foreignId('owner_id')->nullable()->constrained('users')->nullOnDelete();
             $t->text('about')->nullable();
             $t->string('cover_path')->nullable();
-            $t->json('target_groups')->nullable();
-            $t->json('channels')->nullable();
+            $t->{$json}('target_groups')->nullable();
+            $t->{$json}('channels')->nullable();
             $t->text('sms_invite_text')->nullable();
             $t->string('remainder_dest')->nullable();
             $t->timestamp('closed_at')->nullable();
-            $t->json('meta')->nullable();
+            $t->{$json}('meta')->nullable();
             $t->timestamps();
             $t->softDeletes();
         });
 
-        Schema::create('requests', function (Blueprint $t) {
+        Schema::create('requests', function (Blueprint $t) use ($json) {
             $t->id();
             $t->string('code')->unique();
             $t->foreignId('needy_id')->constrained('needies')->cascadeOnDelete();
@@ -288,9 +290,9 @@ return new class extends Migration
             $t->timestamp('halted_until')->nullable();
             $t->foreignId('campaign_id')->nullable()->constrained('campaigns')->nullOnDelete();
             $t->foreignId('supporter_id')->nullable()->constrained('supporters')->nullOnDelete();
-            $t->json('visibility')->nullable();
-            $t->json('answers')->nullable();
-            $t->json('meta')->nullable();
+            $t->{$json}('visibility')->nullable();
+            $t->{$json}('answers')->nullable();
+            $t->{$json}('meta')->nullable();
             $t->foreignId('created_by')->nullable()->constrained('users')->nullOnDelete();
             $t->timestamps();
             $t->softDeletes();
@@ -302,7 +304,7 @@ return new class extends Migration
         });
 
         foreach ([
-            'request_media' => function (Blueprint $t) {
+            'request_media' => function (Blueprint $t) use ($json) {
                 $t->id();
                 $t->foreignId('request_id')->constrained('requests')->cascadeOnDelete();
                 $t->string('kind', 16);
@@ -314,7 +316,7 @@ return new class extends Migration
                 $t->foreignId('uploaded_by')->nullable()->constrained('users')->nullOnDelete();
                 $t->timestamps();
             },
-            'request_docs' => function (Blueprint $t) {
+            'request_docs' => function (Blueprint $t) use ($json) {
                 $t->id();
                 $t->foreignId('request_id')->constrained('requests')->cascadeOnDelete();
                 $t->unsignedBigInteger('doc_request_item_id')->nullable();
@@ -329,7 +331,7 @@ return new class extends Migration
                 $t->text('note')->nullable();
                 $t->timestamps();
             },
-            'request_costs' => function (Blueprint $t) {
+            'request_costs' => function (Blueprint $t) use ($json) {
                 $t->id();
                 $t->foreignId('request_id')->constrained('requests')->cascadeOnDelete();
                 $t->string('title');
@@ -337,7 +339,7 @@ return new class extends Migration
                 $t->unsignedInteger('order')->default(0);
                 $t->timestamps();
             },
-            'request_faqs' => function (Blueprint $t) {
+            'request_faqs' => function (Blueprint $t) use ($json) {
                 $t->id();
                 $t->foreignId('request_id')->constrained('requests')->cascadeOnDelete();
                 $t->string('question');
@@ -345,7 +347,7 @@ return new class extends Migration
                 $t->unsignedInteger('order')->default(0);
                 $t->timestamps();
             },
-            'request_updates' => function (Blueprint $t) {
+            'request_updates' => function (Blueprint $t) use ($json) {
                 $t->id();
                 $t->foreignId('request_id')->constrained('requests')->cascadeOnDelete();
                 $t->string('title');
@@ -354,7 +356,7 @@ return new class extends Migration
                 $t->foreignId('author_id')->nullable()->constrained('users')->nullOnDelete();
                 $t->timestamps();
             },
-            'household_facts' => function (Blueprint $t) {
+            'household_facts' => function (Blueprint $t) use ($json) {
                 $t->id();
                 $t->foreignId('request_id')->constrained('requests')->cascadeOnDelete();
                 $t->string('label');
@@ -366,7 +368,7 @@ return new class extends Migration
             Schema::create($table, $cb);
         }
 
-        Schema::create('visits', function (Blueprint $t) {
+        Schema::create('visits', function (Blueprint $t) use ($json) {
             $t->id();
             $t->foreignId('request_id')->constrained('requests')->cascadeOnDelete();
             $t->foreignId('officer_id')->nullable()->constrained('users')->nullOnDelete();
@@ -376,12 +378,12 @@ return new class extends Migration
             $t->decimal('amount_suggested', 18, 0)->nullable();
             $t->string('priority_suggested')->nullable();
             $t->string('result')->nullable();
-            $t->json('photos')->nullable();
+            $t->{$json}('photos')->nullable();
             $t->foreignId('created_by')->nullable()->constrained('users')->nullOnDelete();
             $t->timestamps();
         });
 
-        Schema::create('doc_requests', function (Blueprint $t) {
+        Schema::create('doc_requests', function (Blueprint $t) use ($json) {
             $t->id();
             $t->foreignId('request_id')->constrained('requests')->cascadeOnDelete();
             $t->unsignedInteger('n');
@@ -395,7 +397,7 @@ return new class extends Migration
             $t->timestamps();
         });
 
-        Schema::create('doc_request_items', function (Blueprint $t) {
+        Schema::create('doc_request_items', function (Blueprint $t) use ($json) {
             $t->id();
             $t->foreignId('doc_request_id')->constrained('doc_requests')->cascadeOnDelete();
             $t->string('title');
@@ -409,7 +411,7 @@ return new class extends Migration
             $t->timestamps();
         });
 
-        Schema::create('keepers', function (Blueprint $t) {
+        Schema::create('keepers', function (Blueprint $t) use ($json) {
             $t->id();
             $t->morphs('subject');
             $t->foreignId('user_id')->constrained('users')->cascadeOnDelete();
@@ -420,7 +422,7 @@ return new class extends Migration
             $t->timestamps();
         });
 
-        Schema::create('referrals', function (Blueprint $t) {
+        Schema::create('referrals', function (Blueprint $t) use ($json) {
             $t->id();
             $t->morphs('subject');
             $t->unsignedInteger('n');
@@ -436,7 +438,7 @@ return new class extends Migration
             $t->timestamps();
         });
 
-        Schema::create('tasks', function (Blueprint $t) {
+        Schema::create('tasks', function (Blueprint $t) use ($json) {
             $t->id();
             $t->string('title');
             $t->text('description')->nullable();
@@ -450,13 +452,13 @@ return new class extends Migration
             $t->softDeletes();
         });
 
-        Schema::create('task_assignees', function (Blueprint $t) {
+        Schema::create('task_assignees', function (Blueprint $t) use ($json) {
             $t->foreignId('task_id')->constrained('tasks')->cascadeOnDelete();
             $t->foreignId('user_id')->constrained('users')->cascadeOnDelete();
             $t->primary(['task_id', 'user_id']);
         });
 
-        Schema::create('staff_messages', function (Blueprint $t) {
+        Schema::create('staff_messages', function (Blueprint $t) use ($json) {
             $t->id();
             $t->foreignId('from_id')->constrained('users');
             $t->string('level', 16)->default('info');
@@ -466,14 +468,14 @@ return new class extends Migration
             $t->timestamp('created_at')->useCurrent();
         });
 
-        Schema::create('staff_message_recipients', function (Blueprint $t) {
+        Schema::create('staff_message_recipients', function (Blueprint $t) use ($json) {
             $t->foreignId('message_id')->constrained('staff_messages')->cascadeOnDelete();
             $t->foreignId('user_id')->constrained('users')->cascadeOnDelete();
             $t->timestamp('read_at')->nullable();
             $t->primary(['message_id', 'user_id']);
         });
 
-        Schema::create('notes', function (Blueprint $t) {
+        Schema::create('notes', function (Blueprint $t) use ($json) {
             $t->id();
             $t->morphs('subject');
             $t->foreignId('author_id')->constrained('users');
@@ -482,16 +484,16 @@ return new class extends Migration
             $t->timestamp('created_at')->useCurrent();
         });
 
-        Schema::create('saved_searches', function (Blueprint $t) {
+        Schema::create('saved_searches', function (Blueprint $t) use ($json) {
             $t->id();
             $t->foreignId('user_id')->constrained('users')->cascadeOnDelete();
             $t->string('screen');
             $t->string('name');
-            $t->json('query')->nullable();
+            $t->{$json}('query')->nullable();
             $t->timestamps();
         });
 
-        Schema::create('queue_moves', function (Blueprint $t) {
+        Schema::create('queue_moves', function (Blueprint $t) use ($json) {
             $t->id();
             $t->foreignId('request_id')->constrained('requests')->cascadeOnDelete();
             $t->unsignedInteger('from_pos')->nullable();
@@ -503,7 +505,7 @@ return new class extends Migration
             $t->timestamp('created_at')->useCurrent();
         });
 
-        Schema::create('donors', function (Blueprint $t) {
+        Schema::create('donors', function (Blueprint $t) use ($json) {
             $t->id();
             $t->foreignId('user_id')->constrained('users')->cascadeOnDelete();
             $t->string('code')->unique();
@@ -522,21 +524,21 @@ return new class extends Migration
             $t->timestamp('muted_until')->nullable();
             $t->timestamp('paused_until')->nullable();
             $t->timestamp('suspended_until')->nullable();
-            $t->json('close_rule')->nullable();
-            $t->json('notify')->nullable();
+            $t->{$json}('close_rule')->nullable();
+            $t->{$json}('notify')->nullable();
             $t->timestamp('joined_at')->nullable();
-            $t->json('meta')->nullable();
+            $t->{$json}('meta')->nullable();
             $t->timestamps();
             $t->softDeletes();
         });
 
-        Schema::create('donor_interests', function (Blueprint $t) {
+        Schema::create('donor_interests', function (Blueprint $t) use ($json) {
             $t->foreignId('donor_id')->constrained('donors')->cascadeOnDelete();
             $t->foreignId('need_group_id')->constrained('need_groups')->cascadeOnDelete();
             $t->primary(['donor_id', 'need_group_id']);
         });
 
-        Schema::create('donor_attachments', function (Blueprint $t) {
+        Schema::create('donor_attachments', function (Blueprint $t) use ($json) {
             $t->id();
             $t->foreignId('donor_id')->constrained('donors')->cascadeOnDelete();
             $t->string('title');
@@ -546,7 +548,7 @@ return new class extends Migration
             $t->timestamps();
         });
 
-        Schema::create('supports', function (Blueprint $t) {
+        Schema::create('supports', function (Blueprint $t) use ($json) {
             $t->id();
             $t->foreignId('donor_id')->constrained('donors')->cascadeOnDelete();
             $t->foreignId('request_id')->constrained('requests')->cascadeOnDelete();
@@ -566,7 +568,7 @@ return new class extends Migration
             $t->index(['donor_id', 'status']);
         });
 
-        Schema::create('pledges', function (Blueprint $t) {
+        Schema::create('pledges', function (Blueprint $t) use ($json) {
             $t->id();
             $t->foreignId('support_id')->constrained('supports')->cascadeOnDelete();
             $t->foreignId('donor_id')->constrained('donors')->cascadeOnDelete();
@@ -582,14 +584,14 @@ return new class extends Migration
             $t->index(['donor_id', 'due_at']);
         });
 
-        Schema::create('support_withdrawals', function (Blueprint $t) {
+        Schema::create('support_withdrawals', function (Blueprint $t) use ($json) {
             $t->id();
             $t->foreignId('support_id')->constrained('supports')->cascadeOnDelete();
             $t->foreignId('donor_id')->constrained('donors')->cascadeOnDelete();
             $t->foreignId('reason_option_id')->nullable()->constrained('withdraw_options')->nullOnDelete();
             $t->string('reason_text')->nullable();
             $t->text('note')->nullable();
-            $t->json('offered_alternatives')->nullable();
+            $t->{$json}('offered_alternatives')->nullable();
             $t->string('chosen_alternative')->nullable();
             $t->string('state', 16)->default('pending');
             $t->foreignId('decided_by')->nullable()->constrained('users')->nullOnDelete();
@@ -597,7 +599,7 @@ return new class extends Migration
             $t->timestamps();
         });
 
-        Schema::create('support_followups', function (Blueprint $t) {
+        Schema::create('support_followups', function (Blueprint $t) use ($json) {
             $t->id();
             $t->foreignId('support_id')->constrained('supports')->cascadeOnDelete();
             $t->unsignedInteger('n');
@@ -610,7 +612,7 @@ return new class extends Migration
             $t->index(['support_id', 'due_at']);
         });
 
-        Schema::create('transfers', function (Blueprint $t) {
+        Schema::create('transfers', function (Blueprint $t) use ($json) {
             $t->id();
             $t->foreignId('support_id')->constrained('supports')->cascadeOnDelete();
             $t->foreignId('request_id')->constrained('requests')->cascadeOnDelete();
@@ -628,7 +630,7 @@ return new class extends Migration
             $t->timestamp('created_at')->useCurrent();
         });
 
-        Schema::create('handovers', function (Blueprint $t) {
+        Schema::create('handovers', function (Blueprint $t) use ($json) {
             $t->id();
             $t->foreignId('donor_id')->constrained('donors')->cascadeOnDelete();
             $t->string('kind', 32);
@@ -643,7 +645,7 @@ return new class extends Migration
             $t->timestamps();
         });
 
-        Schema::create('donor_calls', function (Blueprint $t) {
+        Schema::create('donor_calls', function (Blueprint $t) use ($json) {
             $t->id();
             $t->foreignId('donor_id')->constrained('donors')->cascadeOnDelete();
             $t->foreignId('handover_id')->nullable()->constrained('handovers')->nullOnDelete();
@@ -656,7 +658,7 @@ return new class extends Migration
             $t->timestamp('created_at')->useCurrent();
         });
 
-        Schema::create('supporter_option_lists', function (Blueprint $t) {
+        Schema::create('supporter_option_lists', function (Blueprint $t) use ($json) {
             $t->id();
             $t->string('list');
             $t->string('label');
@@ -665,7 +667,7 @@ return new class extends Migration
             $t->timestamps();
         });
 
-        Schema::create('supporter_publications', function (Blueprint $t) {
+        Schema::create('supporter_publications', function (Blueprint $t) use ($json) {
             $t->id();
             $t->foreignId('supporter_id')->constrained('supporters')->cascadeOnDelete();
             $t->foreignId('campaign_id')->nullable()->constrained('campaigns')->nullOnDelete();
@@ -678,7 +680,7 @@ return new class extends Migration
             $t->timestamps();
         });
 
-        Schema::create('campaign_cases', function (Blueprint $t) {
+        Schema::create('campaign_cases', function (Blueprint $t) use ($json) {
             $t->id();
             $t->foreignId('campaign_id')->constrained('campaigns')->cascadeOnDelete();
             $t->foreignId('request_id')->constrained('requests')->cascadeOnDelete();
@@ -690,7 +692,7 @@ return new class extends Migration
             $t->timestamps();
         });
 
-        Schema::create('campaign_supporters', function (Blueprint $t) {
+        Schema::create('campaign_supporters', function (Blueprint $t) use ($json) {
             $t->foreignId('campaign_id')->constrained('campaigns')->cascadeOnDelete();
             $t->foreignId('supporter_id')->constrained('supporters')->cascadeOnDelete();
             $t->foreignId('added_by')->nullable()->constrained('users')->nullOnDelete();
@@ -698,7 +700,7 @@ return new class extends Migration
             $t->primary(['campaign_id', 'supporter_id']);
         });
 
-        Schema::create('campaign_updates', function (Blueprint $t) {
+        Schema::create('campaign_updates', function (Blueprint $t) use ($json) {
             $t->id();
             $t->foreignId('campaign_id')->constrained('campaigns')->cascadeOnDelete();
             $t->string('title');
@@ -708,7 +710,7 @@ return new class extends Migration
             $t->timestamps();
         });
 
-        Schema::create('campaign_faqs', function (Blueprint $t) {
+        Schema::create('campaign_faqs', function (Blueprint $t) use ($json) {
             $t->id();
             $t->foreignId('campaign_id')->constrained('campaigns')->cascadeOnDelete();
             $t->string('question');
@@ -717,7 +719,7 @@ return new class extends Migration
             $t->timestamps();
         });
 
-        Schema::create('accounts', function (Blueprint $t) {
+        Schema::create('accounts', function (Blueprint $t) use ($json) {
             $t->id();
             $t->string('key')->unique();
             $t->string('title');
@@ -727,7 +729,7 @@ return new class extends Migration
             $t->timestamps();
         });
 
-        Schema::create('gateways', function (Blueprint $t) {
+        Schema::create('gateways', function (Blueprint $t) use ($json) {
             $t->id();
             $t->string('key')->unique();
             $t->string('title');
@@ -736,7 +738,7 @@ return new class extends Migration
             $t->timestamps();
         });
 
-        Schema::create('transactions', function (Blueprint $t) {
+        Schema::create('transactions', function (Blueprint $t) use ($json) {
             $t->id();
             $t->string('code')->unique();
             $t->string('kind', 16);
@@ -768,7 +770,7 @@ return new class extends Migration
             $t->boolean('recurring')->default(false);
             $t->timestamp('reconciled_at')->nullable();
             $t->foreignId('reconciled_by')->nullable()->constrained('users')->nullOnDelete();
-            $t->json('meta')->nullable();
+            $t->{$json}('meta')->nullable();
             $t->timestamps();
             $t->softDeletes();
             $t->unique(['gateway_id', 'ref']);
@@ -777,7 +779,7 @@ return new class extends Migration
             $t->index(['donor_id', 'paid_at']);
         });
 
-        Schema::create('allocations', function (Blueprint $t) {
+        Schema::create('allocations', function (Blueprint $t) use ($json) {
             $t->id();
             $t->foreignId('transaction_id')->constrained('transactions')->cascadeOnDelete();
             $t->foreignId('request_id')->nullable()->constrained('requests')->nullOnDelete();
@@ -790,7 +792,7 @@ return new class extends Migration
             $t->index('campaign_id');
         });
 
-        Schema::create('ledger_entries', function (Blueprint $t) {
+        Schema::create('ledger_entries', function (Blueprint $t) use ($json) {
             $t->id();
             $t->foreignId('account_id')->constrained('accounts');
             $t->foreignId('transaction_id')->nullable()->constrained('transactions')->nullOnDelete();
@@ -802,7 +804,7 @@ return new class extends Migration
             $t->timestamp('created_at')->useCurrent();
         });
 
-        Schema::create('payouts', function (Blueprint $t) {
+        Schema::create('payouts', function (Blueprint $t) use ($json) {
             $t->id();
             $t->foreignId('request_id')->constrained('requests')->cascadeOnDelete();
             $t->foreignId('needy_id')->constrained('needies')->cascadeOnDelete();
@@ -820,7 +822,7 @@ return new class extends Migration
             $t->softDeletes();
         });
 
-        Schema::create('fund_categories', function (Blueprint $t) {
+        Schema::create('fund_categories', function (Blueprint $t) use ($json) {
             $t->id();
             $t->string('title');
             $t->unsignedInteger('order')->default(0);
@@ -828,7 +830,7 @@ return new class extends Migration
             $t->timestamps();
         });
 
-        Schema::create('fund_entries', function (Blueprint $t) {
+        Schema::create('fund_entries', function (Blueprint $t) use ($json) {
             $t->id();
             $t->string('direction', 8);
             $t->string('title');
@@ -845,7 +847,7 @@ return new class extends Migration
             $t->softDeletes();
         });
 
-        Schema::create('recurring_plans', function (Blueprint $t) {
+        Schema::create('recurring_plans', function (Blueprint $t) use ($json) {
             $t->id();
             $t->foreignId('donor_id')->constrained('donors')->cascadeOnDelete();
             $t->string('target_type');
@@ -856,7 +858,7 @@ return new class extends Migration
             $t->timestamps();
         });
 
-        Schema::create('audits', function (Blueprint $t) {
+        Schema::create('audits', function (Blueprint $t) use ($json) {
             $t->id();
             $t->string('period_title');
             $t->string('auditor')->nullable();
@@ -867,7 +869,7 @@ return new class extends Migration
             $t->timestamps();
         });
 
-        Schema::create('licenses', function (Blueprint $t) {
+        Schema::create('licenses', function (Blueprint $t) use ($json) {
             $t->id();
             $t->string('title');
             $t->string('issuer')->nullable();
@@ -877,7 +879,7 @@ return new class extends Migration
             $t->timestamps();
         });
 
-        Schema::create('discrepancy_reports', function (Blueprint $t) {
+        Schema::create('discrepancy_reports', function (Blueprint $t) use ($json) {
             $t->id();
             $t->string('reporter_phone')->nullable();
             $t->foreignId('reporter_donor_id')->nullable()->constrained('donors')->nullOnDelete();
@@ -892,7 +894,7 @@ return new class extends Migration
             $t->timestamps();
         });
 
-        Schema::create('ticket_categories', function (Blueprint $t) {
+        Schema::create('ticket_categories', function (Blueprint $t) use ($json) {
             $t->id();
             $t->string('title');
             $t->unsignedInteger('sla_minutes')->default(1440);
@@ -901,7 +903,7 @@ return new class extends Migration
             $t->timestamps();
         });
 
-        Schema::create('tickets', function (Blueprint $t) {
+        Schema::create('tickets', function (Blueprint $t) use ($json) {
             $t->id();
             $t->string('code')->unique();
             $t->string('subject');
@@ -923,7 +925,7 @@ return new class extends Migration
             $t->index(['state', 'sla_due_at']);
         });
 
-        Schema::create('ticket_messages', function (Blueprint $t) {
+        Schema::create('ticket_messages', function (Blueprint $t) use ($json) {
             $t->id();
             $t->foreignId('ticket_id')->constrained('tickets')->cascadeOnDelete();
             $t->string('author_type', 16);
@@ -935,7 +937,7 @@ return new class extends Migration
             $t->timestamp('created_at')->useCurrent();
         });
 
-        Schema::create('ticket_referrals', function (Blueprint $t) {
+        Schema::create('ticket_referrals', function (Blueprint $t) use ($json) {
             $t->id();
             $t->foreignId('ticket_id')->constrained('tickets')->cascadeOnDelete();
             $t->foreignId('from_id')->constrained('users');
@@ -945,7 +947,7 @@ return new class extends Migration
             $t->timestamp('created_at')->useCurrent();
         });
 
-        Schema::create('quick_reply_groups', function (Blueprint $t) {
+        Schema::create('quick_reply_groups', function (Blueprint $t) use ($json) {
             $t->id();
             $t->string('title');
             $t->unsignedInteger('order')->default(0);
@@ -953,7 +955,7 @@ return new class extends Migration
             $t->timestamps();
         });
 
-        Schema::create('quick_replies', function (Blueprint $t) {
+        Schema::create('quick_replies', function (Blueprint $t) use ($json) {
             $t->id();
             $t->foreignId('group_id')->constrained('quick_reply_groups')->cascadeOnDelete();
             $t->text('text');
@@ -962,15 +964,15 @@ return new class extends Migration
             $t->timestamps();
         });
 
-        Schema::create('broadcasts', function (Blueprint $t) {
+        Schema::create('broadcasts', function (Blueprint $t) use ($json) {
             $t->id();
             $t->string('mode', 16);
             $t->unsignedBigInteger('subject_id')->nullable();
             $t->string('title');
             $t->text('body');
             $t->string('audience_key');
-            $t->json('audience_params')->nullable();
-            $t->json('channels')->nullable();
+            $t->{$json}('audience_params')->nullable();
+            $t->{$json}('channels')->nullable();
             $t->string('schedule', 16)->default('now');
             $t->timestamp('scheduled_at')->nullable();
             $t->unsignedInteger('total')->default(0);
@@ -984,7 +986,7 @@ return new class extends Migration
             $t->softDeletes();
         });
 
-        Schema::create('broadcast_recipients', function (Blueprint $t) {
+        Schema::create('broadcast_recipients', function (Blueprint $t) use ($json) {
             $t->id();
             $t->foreignId('broadcast_id')->constrained('broadcasts')->cascadeOnDelete();
             $t->foreignId('donor_id')->nullable()->constrained('donors')->nullOnDelete();
@@ -999,17 +1001,17 @@ return new class extends Migration
             $t->index(['broadcast_id', 'state']);
         });
 
-        Schema::create('broadcast_templates', function (Blueprint $t) {
+        Schema::create('broadcast_templates', function (Blueprint $t) use ($json) {
             $t->id();
             $t->string('name');
             $t->string('title');
             $t->text('body');
-            $t->json('channels')->nullable();
+            $t->{$json}('channels')->nullable();
             $t->foreignId('created_by')->nullable()->constrained('users')->nullOnDelete();
             $t->timestamps();
         });
 
-        Schema::create('sms_event_templates', function (Blueprint $t) {
+        Schema::create('sms_event_templates', function (Blueprint $t) use ($json) {
             $t->id();
             $t->string('event_key');
             $t->string('to_side', 16);
@@ -1019,7 +1021,7 @@ return new class extends Migration
             $t->timestamps();
         });
 
-        Schema::create('sms_quick_templates', function (Blueprint $t) {
+        Schema::create('sms_quick_templates', function (Blueprint $t) use ($json) {
             $t->id();
             $t->string('group_key');
             $t->text('text');
@@ -1028,7 +1030,7 @@ return new class extends Migration
             $t->timestamps();
         });
 
-        Schema::create('sms_log', function (Blueprint $t) {
+        Schema::create('sms_log', function (Blueprint $t) use ($json) {
             $t->id();
             $t->string('to_name')->nullable();
             $t->string('phone', 20);
@@ -1043,8 +1045,8 @@ return new class extends Migration
             $t->timestamp('held_until')->nullable();
             $t->string('provider')->nullable();
             $t->string('template')->nullable();
-            $t->json('params')->nullable();
-            $t->json('request_payload')->nullable();
+            $t->{$json}('params')->nullable();
+            $t->{$json}('request_payload')->nullable();
             $t->boolean('is_sandbox')->default(false);
             $t->string('provider_id')->nullable();
             $t->unsignedInteger('http_status')->nullable();
@@ -1055,7 +1057,7 @@ return new class extends Migration
             $t->index(['phone', 'sent_at']);
         });
 
-        Schema::create('posts', function (Blueprint $t) {
+        Schema::create('posts', function (Blueprint $t) use ($json) {
             $t->id();
             $t->string('title');
             $t->string('slug')->unique();
@@ -1065,7 +1067,7 @@ return new class extends Migration
             $t->string('cover_path')->nullable();
             $t->text('excerpt')->nullable();
             $t->longText('body')->nullable();
-            $t->json('tags')->nullable();
+            $t->{$json}('tags')->nullable();
             $t->foreignId('request_id')->nullable()->constrained('requests')->nullOnDelete();
             $t->foreignId('author_id')->nullable()->constrained('users')->nullOnDelete();
             $t->unsignedBigInteger('views')->default(0);
@@ -1073,7 +1075,7 @@ return new class extends Migration
             $t->softDeletes();
         });
 
-        Schema::create('pages', function (Blueprint $t) {
+        Schema::create('pages', function (Blueprint $t) use ($json) {
             $t->id();
             $t->string('key')->unique();
             $t->string('name');
@@ -1092,7 +1094,7 @@ return new class extends Migration
             $t->timestamps();
         });
 
-        Schema::create('page_texts', function (Blueprint $t) {
+        Schema::create('page_texts', function (Blueprint $t) use ($json) {
             $t->id();
             $t->string('page_key');
             $t->string('field_key');
@@ -1103,14 +1105,14 @@ return new class extends Migration
             $t->unique(['page_key', 'field_key']);
         });
 
-        Schema::create('newsletter_subscribers', function (Blueprint $t) {
+        Schema::create('newsletter_subscribers', function (Blueprint $t) use ($json) {
             $t->id();
             $t->string('email')->unique();
             $t->timestamp('created_at')->useCurrent();
             $t->timestamp('unsubscribed_at')->nullable();
         });
 
-        Schema::create('case_events', function (Blueprint $t) {
+        Schema::create('case_events', function (Blueprint $t) use ($json) {
             $t->id();
             $t->morphs('subject');
             $t->string('action_key');
@@ -1124,14 +1126,14 @@ return new class extends Migration
             $t->string('ip', 45)->nullable();
             $t->text('user_agent')->nullable();
             $t->string('source')->nullable();
-            $t->json('before')->nullable();
-            $t->json('after')->nullable();
-            $t->json('payload')->nullable();
+            $t->{$json}('before')->nullable();
+            $t->{$json}('after')->nullable();
+            $t->{$json}('payload')->nullable();
             $t->timestamp('created_at')->useCurrent();
             $t->index(['action_key', 'created_at']);
         });
 
-        Schema::create('activity_log', function (Blueprint $t) {
+        Schema::create('activity_log', function (Blueprint $t) use ($json) {
             $t->id();
             $t->foreignId('user_id')->nullable()->constrained('users')->nullOnDelete();
             $t->string('role')->nullable();
@@ -1143,7 +1145,7 @@ return new class extends Migration
             $t->timestamp('created_at')->useCurrent();
         });
 
-        Schema::create('notifications', function (Blueprint $t) {
+        Schema::create('notifications', function (Blueprint $t) use ($json) {
             $t->uuid('id')->primary();
             $t->string('type');
             $t->morphs('notifiable');

@@ -1,3 +1,5 @@
+{{-- design-source-ref: design.site-cases.full --}}
+<div class="dy-lw-root">
 <div style="padding:28px;max-width:1100px;margin:0 auto">
     <h1 style="font-size:28px;font-weight:800;margin:0 0 8px">پرونده‌ها</h1>
     <p style="color:#64748b;margin:0 0 18px">نمایش {{ faDigits($items->total()) }} پرونده</p>
@@ -28,4 +30,7 @@
         @endforelse
     </div>
     <div style="margin-top:16px">{{ $items->links() }}</div>
+</div>
+
+{{-- @include('design.site-cases.full') available in resources/views/design --}}
 </div>

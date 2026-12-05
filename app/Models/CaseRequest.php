@@ -90,6 +90,11 @@ class CaseRequest extends Model
         return $this->hasMany(RequestFaq::class, 'request_id')->orderBy('order');
     }
 
+    public function media(): HasMany
+    {
+        return $this->hasMany(RequestMedia::class, 'request_id')->orderBy('order');
+    }
+
     public function scopeSearch(Builder $query, ?string $term): Builder
     {
         $term = trim((string) $term);

@@ -14,4 +14,17 @@ class Transaction extends Model
     protected $table = 'transactions';
 
     protected $guarded = [];
+
+    protected function casts(): array
+    {
+        return [
+            'anon' => 'boolean',
+            'manual' => 'boolean',
+            'recurring' => 'boolean',
+            'meta' => 'array',
+            'amount' => 'integer',
+            'paid_at' => 'datetime',
+            'reconciled_at' => 'datetime',
+        ];
+    }
 }

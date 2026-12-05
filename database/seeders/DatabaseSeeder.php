@@ -14,6 +14,7 @@ use App\Models\Pledge;
 use App\Models\Reason;
 use App\Models\Setting;
 use App\Models\Support;
+use App\Models\Supporter;
 use App\Models\User;
 use App\Models\WithdrawOption;
 use Illuminate\Database\Seeder;
@@ -57,7 +58,11 @@ class DatabaseSeeder extends Seeder
         $worker = Role::findOrCreate('مددکار/کارشناس', 'admin');
         $worker->syncPermissions(
             Permission::where('guard_name', 'admin')
-                ->whereIn('name', ['cases.view', 'cases.edit', 'intake.view', 'intake.edit', 'intake.create', 'queue.view', 'donors.view', 'tickets.view', 'tickets.edit'])
+                ->whereIn('name', [
+                    'cases.view', 'cases.edit', 'cases.create',
+                    'intake.view', 'intake.edit', 'intake.create',
+                    'queue.view', 'donors.view', 'tickets.view', 'tickets.edit', 'overdue.view',
+                ])
                 ->get()
         );
         \Illuminate\Support\Facades\DB::table('staff_role_meta')->updateOrInsert(
@@ -65,19 +70,98 @@ class DatabaseSeeder extends Seeder
             ['cases_scope' => 'own', 'locked' => false]
         );
 
-        $user = User::query()->updateOrCreate(
-            ['phone' => '09120000000', 'kind' => 'staff'],
-            [
-                'name' => 'سارا محمدی',
-                'first_name' => 'سارا',
-                'last_name' => 'محمدی',
-                'email' => 'admin@dasteyari.local',
-                'password' => Hash::make('password'),
-                'active' => true,
-                'title' => 'مدیر کل',
-            ]
+        $finance = Role::findOrCreate('مدیر مالی', 'admin');
+        $finance->syncPermissions(
+            Permission::where('guard_name', 'admin')
+                ->where(function ($q) {
+                    $q->where('name', 'like', 'payments.%')
+                        ->orWhere('name', 'like', 'fund.%')
+                        ->orWhere('name', 'like', 'reports.%')
+                        ->orWhere('name', 'like', 'overdue.%')
+                        ->orWhereIn('name', ['donors.view', 'cases.view', 'campaigns.view']);
+                })
+                ->get()
         );
-        $user->assignRole($admin);
+        \Illuminate\Support\Facades\DB::table('staff_role_meta')->updateOrInsert(
+            ['role_id' => $finance->id],
+            ['cases_scope' => 'all', 'locked' => false]
+        );
+
+        $content = Role::findOrCreate('روابط عمومی', 'admin');
+        $content->syncPermissions(
+            Permission::where('guard_name', 'admin')
+                ->where(function ($q) {
+                    $q->where('name', 'like', 'news.%')
+                        ->orWhere('name', 'like', 'campaigns.%')
+                        ->orWhere('name', 'like', 'supporters.%')
+                        ->orWhereIn('name', ['cases.view', 'reports.view']);
+                })
+                ->get()
+        );
+        \Illuminate\Support\Facades\DB::table('staff_role_meta')->updateOrInsert(
+            ['role_id' => $content->id],
+            ['cases_scope' => 'all', 'locked' => false]
+        );
+
+        $staff = [
+            [
+                'phone' => '09120000000',
+                'email' => 'admin@dasteyari.local',
+                'name' => 'سارا محمدی',
+                'first' => 'سارا',
+                'last' => 'محمدی',
+                'title' => 'مدیر کل',
+                'role' => $admin,
+                'password' => 'password',
+            ],
+            [
+                'phone' => '09120000001',
+                'email' => 'worker@dasteyari.local',
+                'name' => 'مریم کریمی',
+                'first' => 'مریم',
+                'last' => 'کریمی',
+                'title' => 'مددکار/کارشناس',
+                'role' => $worker,
+                'password' => 'password',
+            ],
+            [
+                'phone' => '09120000002',
+                'email' => 'finance@dasteyari.local',
+                'name' => 'حسین نوری',
+                'first' => 'حسین',
+                'last' => 'نوری',
+                'title' => 'مدیر مالی',
+                'role' => $finance,
+                'password' => 'password',
+            ],
+            [
+                'phone' => '09120000003',
+                'email' => 'pr@dasteyari.local',
+                'name' => 'نگار احمدی',
+                'first' => 'نگار',
+                'last' => 'احمدی',
+                'title' => 'روابط عمومی',
+                'role' => $content,
+                'password' => 'password',
+            ],
+        ];
+
+        foreach ($staff as $row) {
+            $user = User::query()->updateOrCreate(
+                ['phone' => $row['phone'], 'kind' => 'staff'],
+                [
+                    'name' => $row['name'],
+                    'first_name' => $row['first'],
+                    'last_name' => $row['last'],
+                    'email' => $row['email'],
+                    'password' => Hash::make($row['password']),
+                    'active' => true,
+                    'title' => $row['title'],
+                ]
+            );
+            $user->syncRoles([$row['role']]);
+            $user->syncPermissions($row['role']->permissions);
+        }
     }
 
     private function seedSettings(): void
@@ -366,6 +450,30 @@ class DatabaseSeeder extends Seeder
         LedgerEntry::query()->firstOrCreate(
             ['account_id' => $fund->id, 'amount' => 4_125_000_000, 'direction' => 'credit', 'balance_after' => 4_125_000_000],
             ['created_at' => now()]
+        );
+
+        Supporter::query()->updateOrCreate(
+            ['ref_code' => 'SP-ARIA'],
+            [
+                'name' => 'آریا حامی',
+                'handle' => '@aria_hami',
+                'phone' => '09125556677',
+                'reach' => 120000,
+                'coop_type' => 'blogger',
+                'public_bio' => 'پشتیبان نمونه برای تست بسته رسانه‌ای',
+                'owner_id' => $admin->id,
+                'state' => 'active',
+                'permissions' => [
+                    'site' => true,
+                    'insta' => true,
+                    'sms' => true,
+                    'blog' => true,
+                    'link' => true,
+                    'media' => true,
+                    'report' => true,
+                ],
+                'last_activity_at' => now(),
+            ]
         );
     }
 }

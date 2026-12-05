@@ -14,4 +14,16 @@ class Supporter extends Model
     protected $table = 'supporters';
 
     protected $guarded = [];
+
+    protected function casts(): array
+    {
+        return [
+            'platforms' => 'array',
+            'interest_groups' => 'array',
+            'permissions' => 'array',
+            'mou_expires_at' => 'datetime',
+            'last_activity_at' => 'datetime',
+            'ended_at' => 'datetime',
+        ];
+    }
 }

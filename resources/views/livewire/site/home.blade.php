@@ -1,3 +1,5 @@
+{{-- design-source-ref: design.site-home.full --}}
+<div class="dy-lw-root">
 <div>
     <section style="padding:48px 28px 36px;background:linear-gradient(180deg,#ecfdf5 0%,#ffffff 70%);">
         <div style="max-width:1100px;margin:0 auto;display:grid;gap:18px">
@@ -74,4 +76,7 @@
             @endforelse
         </div>
     </section>
+</div>
+
+{{-- @include('design.site-home.full') available in resources/views/design --}}
 </div>

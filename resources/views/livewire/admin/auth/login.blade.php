@@ -1,3 +1,5 @@
+{{-- design-source-ref: design.admin.login (raw design kept under resources/views/design; JS handlers not Blade-safe) --}}
+<div class="dy-lw-root">
 <div style="min-height:100vh;display:grid;grid-template-columns:1.1fr .9fr;">
     <div style="display:flex;align-items:center;justify-content:center;padding:40px 24px;">
         <div style="width:100%;max-width:420px;background:#fff;border-radius:18px;padding:28px;box-shadow:0 10px 40px rgba(15,23,42,.06);">
@@ -57,4 +59,5 @@
             <div style="margin-top:22px;font-size:13px;opacity:.8">پشتیبانی: {{ faDigits(setting('support_phone', '021-91002233')) }}</div>
         </div>
     </div>
+</div>
 </div>

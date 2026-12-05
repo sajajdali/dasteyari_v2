@@ -1,4 +1,5 @@
 {{-- ActionModal Livewire island — markup mirrors design modals; config-driven fields from config/actions.php --}}
+<div class="dy-lw-root">
 <div>
     @if($open)
         <div style="position:fixed;inset:0;background:rgba(15,23,42,.45);display:grid;place-items:center;z-index:50;padding:16px">
@@ -37,4 +38,5 @@
             </div>
         </div>
     @endif
+</div>
 </div>

@@ -1,3 +1,5 @@
+{{-- design-source-ref: design.admin.dashboard --}}
+<div class="dy-lw-root">
 <div style="padding: 22px 24px; display: grid; gap: 18px;">
     <div style="display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap">
         <div>
@@ -67,4 +69,5 @@
         <div style="font-size:13px;color:#64748b;margin-bottom:12px">{{ faDigits($this->stats['orphans']) }} پرونده بدون سرپرست مالی</div>
         <a href="{{ route('admin.orphans') }}" style="font-size:13px;color:#2563eb">دیدن همه پرونده‌های بدون حامی ←</a>
     </div>
+</div>
 </div>
